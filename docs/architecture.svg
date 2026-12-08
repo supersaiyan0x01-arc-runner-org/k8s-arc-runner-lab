@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" role="img" aria-labelledby="title desc">
+  <title id="title">ARC on Kubernetes architecture</title>
+  <desc id="desc">Helm installs the ARC controller and an AutoscalingRunnerSet. The controller creates the listener and runner set. The listener long-polls GitHub Actions. Each job gets one ephemeral runner Pod.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="680" fill="#ffffff"/>
+
+  <text x="40" y="42" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#1f2328">ARC on Kubernetes - runtime architecture</text>
+  <text x="40" y="66" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#57606a">Helm installs the controller and the AutoscalingRunnerSet. The controller creates everything else.</text>
+
+  <rect x="40" y="95" width="760" height="545" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="60" y="121" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#57606a">kind cluster: arc-lab</text>
+
+  <rect x="70" y="145" width="240" height="470" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2"/>
+  <text x="86" y="168" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#57606a">namespace: arc-systems</text>
+
+  <rect x="350" y="145" width="420" height="470" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2"/>
+  <text x="366" y="168" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#57606a">namespace: arc-runners</text>
+
+  <rect x="95" y="190" width="190" height="280" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="1.3"/>
+  <text x="190" y="218" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#1f2328">ARC controller</text>
+  <text x="190" y="236" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#57606a">arc-gha-rs-controller</text>
+  <text x="190" y="256" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">watches CRDs,</text>
+  <text x="190" y="272" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">creates listeners</text>
+  <text x="190" y="288" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">and runner sets</text>
+
+  <rect x="375" y="190" width="370" height="70" rx="8" fill="#dafbe1" stroke="#4ac26b" stroke-width="1.3"/>
+  <text x="560" y="216" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#1f2328">AutoscalingRunnerSet</text>
+  <text x="560" y="236" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">desired state created by the Helm chart</text>
+  <text x="560" y="251" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">GitHub URL + min/max + labels</text>
+
+  <rect x="375" y="295" width="370" height="70" rx="8" fill="#fff8c5" stroke="#d4a72c" stroke-width="1.3"/>
+  <text x="560" y="321" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#1f2328">Listener Pod</text>
+  <text x="560" y="341" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">authenticates to GitHub and long-polls for jobs</text>
+
+  <rect x="375" y="400" width="370" height="70" rx="8" fill="#fbefff" stroke="#c297ff" stroke-width="1.3"/>
+  <text x="560" y="426" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#1f2328">EphemeralRunnerSet</text>
+  <text x="560" y="446" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">keeps the desired number of runner Pods</text>
+
+  <rect x="375" y="505" width="370" height="70" rx="8" fill="#ffebe9" stroke="#ff8182" stroke-width="1.3"/>
+  <text x="560" y="531" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#1f2328">Runner Pod</text>
+  <text x="560" y="551" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">registers with a JIT token, runs ONE job</text>
+  <text x="560" y="566" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">then the Pod is deleted</text>
+
+  <rect x="880" y="330" width="200" height="110" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.3"/>
+  <text x="980" y="360" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#1f2328">GitHub Actions</text>
+  <text x="980" y="381" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">queues jobs for the scale set</text>
+  <text x="980" y="398" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">stores logs and artifacts</text>
+  <text x="980" y="415" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a">issues JIT runner tokens</text>
+
+  <line x1="285" y1="225" x2="375" y2="225" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="330" y="214" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">reconciles</text>
+
+  <line x1="285" y1="330" x2="375" y2="330" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="330" y="319" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">creates</text>
+
+  <line x1="285" y1="435" x2="375" y2="435" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="330" y="424" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">creates</text>
+
+  <line x1="560" y1="365" x2="560" y2="400" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="570" y="387" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">scales</text>
+
+  <line x1="560" y1="470" x2="560" y2="505" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="570" y="492" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">creates</text>
+
+  <line x1="745" y1="330" x2="880" y2="370" stroke="#57606a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="812" y="335" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">long-poll</text>
+
+  <line x1="745" y1="540" x2="880" y2="410" stroke="#57606a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="812" y="490" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#57606a" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">job + logs</text>
+
+  <text x="40" y="670" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#57606a">Flow: Helm creates the controller and scale set. The controller creates the listener and runner set. GitHub assigns jobs; each job gets its own Pod.</text>
+</svg>

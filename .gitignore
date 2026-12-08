@@ -1,0 +1,25 @@
+# Local config and credentials - NEVER commit these
+.env
+*.pem
+*.key
+github-app.private-key.pem
+
+# Cluster/kubeconfig artifacts
+kubeconfig
+*.kubeconfig
+
+# Terraform state (if you IaC-ify this lab later)
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform/
+.terraform.lock.hcl
+
+# Helm chart artifacts
+*.tgz
+charts/
+
+# Editors and OS
+.DS_Store
+.vscode/
+.idea/

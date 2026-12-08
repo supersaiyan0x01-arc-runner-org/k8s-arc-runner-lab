@@ -1,0 +1,32 @@
+# Values for the ARC controller chart:
+#   oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
+#
+# The controller is the "operator". It watches ARC custom resources
+# (AutoscalingRunnerSet, EphemeralRunnerSet, ...) and creates the listener
+# and runner Pods. It does NOT run your jobs itself.
+
+# One replica is enough for a lab. In production you can run 2+; the chart
+# enables leader election automatically when replicaCount > 1.
+replicaCount: 1
+
+# The chart defaults to the image tag matching the chart's appVersion.
+# Do not override the tag here; pin the chart version in the Makefile instead.
+image:
+  repository: ghcr.io/actions/gha-runner-scale-set-controller
+  pullPolicy: IfNotPresent
+
+# The controller is a normal Deployment. Requests keep the scheduler honest;
+# limits stop a runaway controller from eating the node.
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Logging: "debug" is noisy but excellent while learning.
+# For production, switch to "info" (or "warn"/"error").
+flags:
+  logLevel: debug
+  logFormat: text

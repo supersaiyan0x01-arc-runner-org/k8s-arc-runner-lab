@@ -1,0 +1,53 @@
+# This workflow proves your ARC runners work.
+#
+# IMPORTANT:
+#   runs-on must match the runner scale set name.
+#   This lab's default is the Helm release name "arc-runner-set"
+#   (see INSTALLATION_NAME in .env).
+#
+# If you change INSTALLATION_NAME, change runs-on below to the same value.
+name: ARC smoke test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  arc-smoke:
+    # This is the label that routes the job to ARC runners.
+    # Without a matching scale set, the job waits in the queue forever.
+    runs-on: arc-runner-set
+    timeout-minutes: 10
+
+    steps:
+      - name: Say hello from the runner
+        run: |
+          echo "Hello from a self-hosted ARC runner."
+          echo "Pod hostname: $(hostname)"
+          echo "Kernel: $(uname -a)"
+          echo "CPUs: $(nproc)"
+          echo "User: $(id)"
+
+      - name: Show that this is an ephemeral Pod
+        run: |
+          echo "This Pod is created for this job only."
+          echo "It will be deleted when the job finishes."
+
+      - name: List the workspace
+        run: |
+          pwd
+          ls -la
+
+  # -------------------------------------------------------------------------
+  # Docker test (disabled by default)
+  # -------------------------------------------------------------------------
+  # The stock runner image has no Docker daemon. If you enable
+  # containerMode.type=dind in values/runner-scale-set.yaml, you can enable
+  # this job to verify Docker works inside the runner.
+  #
+  # docker-check:
+  #   runs-on: arc-runner-set
+  #   steps:
+  #     - name: Docker version
+  #       run: docker version
+  #     - name: Run hello-world
+  #       run: docker run --rm hello-world

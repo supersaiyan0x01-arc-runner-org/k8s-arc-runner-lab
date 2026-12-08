@@ -1,0 +1,14 @@
+# A small local cluster for the ARC lab.
+#
+# Why one worker and not three?
+#   - The controller and listener are tiny.
+#   - Runner Pods are the heavy part, and one worker is enough to watch a
+#     runner appear and disappear.
+#   - Keeping node count low leaves RAM for your other labs.
+#
+# ARC does not need Ingress or host ports, so this config stays minimal.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker

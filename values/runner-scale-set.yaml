@@ -1,0 +1,87 @@
+# Values for one runner scale set:
+#   oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
+#
+# A scale set is the bridge between GitHub and a set of ephemeral runner Pods.
+# The Helm release name is used as:
+#   1. the AutoscalingRunnerSet name
+#   2. the default runner scale set name in GitHub
+#   3. the label you put in workflows:  runs-on: <release-name>
+#
+# The Makefile overrides githubConfigUrl and githubConfigSecret from .env.
+
+# Where these runners register: a repo or an organization.
+# Example: https://github.com/my-user/my-repo
+# The placeholder here is replaced by `make scale-set` (--set-string).
+githubConfigUrl: "https://github.com/CHANGE_ME/CHANGE_ME"
+
+# Name of the Kubernetes Secret (in this namespace) holding GitHub credentials.
+# scripts/create-github-secret.sh creates it with either:
+#   - GitHub App keys: github_app_id, github_app_installation_id, github_app_private_key
+#   - or a PAT:        github_token
+# A string here means "use this existing Secret"; the chart does not create one.
+githubConfigSecret: arc-github-auth
+
+# Scale to zero when idle. Runner Pods appear only when a job is assigned.
+# minRunners = idle capacity you keep warm (costs money/RAM while idle).
+# maxRunners = hard cap. With maxRunners: 2 and minRunners: 0, a burst of
+#              jobs queues until runners become free.
+minRunners: 0
+maxRunners: 2
+
+# Optional: runner group for organization-level runners.
+# Leave commented for repository-level runners.
+# runnerGroup: "Default"
+
+# Optional: override the GitHub runner scale set name.
+# Empty means "use the Helm release name" (recommended for this lab).
+# runnerScaleSetName: ""
+
+# Optional extra labels for job routing. The scale set name is already a label,
+# so an empty list is fine. Example:
+# scaleSetLabels:
+#   - arc-lab
+#   - linux
+scaleSetLabels: []
+
+# ---------------------------------------------------------------------------
+# Runner Pod template
+# ---------------------------------------------------------------------------
+# Each job gets one fresh Pod from this template, then the Pod is deleted.
+# The default runner image is intentionally minimal. If your jobs need more
+# tools (kubectl, helm, terraform...), build a custom image later.
+template:
+  spec:
+    containers:
+      - name: runner
+        # "latest" keeps the lab simple. In production, pin a specific runner
+        # image tag and update it deliberately.
+        image: ghcr.io/actions/actions-runner:latest
+        command: ["/home/runner/run.sh"]
+
+        # Runner Pods are real workloads: give them requests so the scheduler
+        # places them, and limits so one job cannot starve the node.
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+
+# ---------------------------------------------------------------------------
+# Docker inside jobs (optional, not enabled)
+# ---------------------------------------------------------------------------
+# The stock runner image cannot run `docker build` by itself.
+# To enable Docker-in-Docker, uncomment:
+#
+# containerMode:
+#   type: dind
+#
+# This adds a privileged docker:dind sidecar. It works, but privileged Pods
+# are a security risk. Common alternatives:
+#   - build images with BuildKit/kaniko without a Docker daemon
+#   - use containerMode.type: kubernetes (each job container becomes a Pod)
+#   - run Docker builds on dedicated, isolated runners
+#
+# Do not enable this on a laptop just to "make docker work" without reading
+# docs/05-security-and-cost.md.
